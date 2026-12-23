@@ -1,0 +1,35 @@
+---
+import ResourceList from '../../../components/ResourceList.astro'
+import SiteLayout from '../../../layouts/SiteLayout.astro'
+import { LOCALES, localeParam, messages } from '../../../lib/i18n'
+import { getResources } from '../../../lib/library'
+import { byOrder, localizeResource } from '../../../lib/resources'
+
+export async function getStaticPaths() {
+  const resources = await getResources()
+  const tags = [...new Set(resources.flatMap((resource) => resource.tags))]
+  return LOCALES.flatMap((locale) =>
+    tags.map((tag) => ({
+      params: { locale: localeParam(locale), tag },
+      props: {
+        locale,
+        tag,
+        resources: resources
+          .filter((resource) => resource.tags.includes(tag))
+          .map((resource) => localizeResource(resource, locale))
+          .toSorted(byOrder),
+      },
+    })),
+  )
+}
+
+const { locale, tag, resources } = Astro.props
+const title = `${messages[locale].taggedWith}${tag}`
+---
+
+<SiteLayout locale={locale} path={`/tags/${tag}/`} title={title}>
+  <header class="page-header">
+    <h1>{title}</h1>
+  </header>
+  <ResourceList locale={locale} items={resources.map((resource) => ({ resource }))} />
+</SiteLayout>

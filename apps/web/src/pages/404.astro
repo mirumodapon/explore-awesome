@@ -1,0 +1,20 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro'
+import { HTML_LANG, LOCALE_NAMES, LOCALES, localizedPath } from '../lib/i18n'
+---
+
+<SiteLayout locale="en" path="/" title="Page not found">
+  <header class="page-header">
+    <h1>Page not found</h1>
+    <p lang="zh-Hant">找不到這個頁面</p>
+    <ul class="page-meta">
+      {LOCALES.map((locale) => (
+        <li>
+          <a href={localizedPath(locale)} lang={HTML_LANG[locale]}>
+            {LOCALE_NAMES[locale]}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </header>
+</SiteLayout>

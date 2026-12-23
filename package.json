@@ -1,0 +1,22 @@
+{
+  "name": "@repo/root",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "pnpm --filter @repo/web dev",
+    "build": "pnpm --filter @repo/web build",
+    "preview": "pnpm --filter @repo/web preview",
+    "format": "oxfmt .",
+    "check": "pnpm run \"/^check:/\"",
+    "check:format": "oxfmt --check .",
+    "check:lint": "oxlint --deny-warnings --no-error-on-unmatched-pattern",
+    "check:types": "pnpm -r --if-present typecheck",
+    "check:test": "pnpm -r --if-present test"
+  },
+  "devDependencies": {
+    "oxfmt": "catalog:",
+    "oxlint": "catalog:"
+  },
+  "packageManager": "pnpm@12.29.0"
+}
