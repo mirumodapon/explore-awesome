@@ -33,7 +33,7 @@ export interface ResourceContent {
 
 export interface Resource {
   id: string
-  catalog: string
+  catalog: string | undefined
   tags: string[]
   date: Date
   order: number | undefined
@@ -89,9 +89,7 @@ function mergeVariants(id: string, variants: Partial<Record<Locale, ResourceFile
   const shared = <Key extends keyof SharedFields>(key: Key) =>
     files.find(({ data }) => data[key] !== undefined)?.data[key]
 
-  const catalog = shared('catalog')
   const date = shared('date')
-  if (catalog === undefined) throw new Error(`Resource "${id}" is missing "catalog"`)
   if (date === undefined) throw new Error(`Resource "${id}" is missing "date"`)
 
   const content: Resource['content'] = {}
@@ -107,7 +105,7 @@ function mergeVariants(id: string, variants: Partial<Record<Locale, ResourceFile
 
   return {
     id,
-    catalog,
+    catalog: shared('catalog'),
     date,
     order: shared('order'),
     tags: shared('tags') ?? [],
