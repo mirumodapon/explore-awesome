@@ -74,3 +74,7 @@ recommends:
 在 `site.config.ts` 設定 `url` 後才會輸出 canonical 與 hreflang。
 
 抓取失敗時，依序使用上次 build 留在 `dist/sources/` 的版本，以及 `url` 網站上的版本。
+
+## 授權
+
+程式碼採用 [MIT](LICENSE)。從 GitHub 載入的文件仍屬原作者，依各專案的授權。
