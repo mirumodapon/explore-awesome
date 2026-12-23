@@ -25,11 +25,12 @@ describe('mergeResources', () => {
     )
   })
 
-  it('names the resource that lacks required metadata', () => {
-    expect(() => mergeResources([file('fzf', { date })])).toThrow(
-      'Resource "fzf" is missing "catalog"',
-    )
-    expect(() => mergeResources([file('fzf', { catalog: 'cli' })])).toThrow('missing "date"')
+  it('accepts a resource without a catalog', () => {
+    expect(mergeResources([file('fzf', { date })])[0]!.catalog).toBeUndefined()
+  })
+
+  it('names the resource that lacks a date', () => {
+    expect(() => mergeResources([file('fzf')])).toThrow('Resource "fzf" is missing "date"')
   })
 })
 

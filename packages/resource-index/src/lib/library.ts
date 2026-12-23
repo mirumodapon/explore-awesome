@@ -9,7 +9,7 @@ import {
   summarizeRepository,
   type Repository,
 } from './github-repository'
-import type { Locale } from './i18n'
+import { messages, type Locale } from './i18n'
 import { assertKnownResources, type Recommender } from './recommendations'
 import { loadRemoteContent, type Snapshot } from './remote-content'
 import {
@@ -27,6 +27,7 @@ interface Entry<Data> {
 }
 
 export interface CatalogGroup {
+  /** Empty for the group of resources without a catalog. */
   id: string
   label: string
   resources: LocalizedResource[]
@@ -54,11 +55,14 @@ export async function getRecommenders(): Promise<Recommender[]> {
 
 export function groupByCatalog(resources: readonly Resource[], locale: Locale): CatalogGroup[] {
   const localized = resources.map((resource) => localizeResource(resource, locale))
-  return site.catalogs
+  return [
+    ...site.catalogs.map(({ id, label }) => ({ id, label: label[locale] })),
+    { id: '', label: messages[locale].otherResources },
+  ]
     .map(({ id, label }) => ({
       id,
-      label: label[locale],
-      resources: localized.filter(({ catalog }) => catalog === id).toSorted(byOrder),
+      label,
+      resources: localized.filter(({ catalog = '' }) => catalog === id).toSorted(byOrder),
     }))
     .filter((group) => group.resources.length > 0)
 }
