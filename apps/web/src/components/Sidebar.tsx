@@ -1,5 +1,6 @@
-import { IconLanguage, IconMenu2, IconSearch, IconX } from '@tabler/icons-react'
+import { IconChevronRight, IconLanguage, IconMenu2, IconSearch, IconX } from '@tabler/icons-react'
 import { useEffect, useRef, useState } from 'react'
+import { saveCollapsed } from '../lib/collapsed-catalogs'
 import { HTML_LANG, LOCALE_NAMES, localizedPath, messages, type Locale } from '../lib/i18n'
 import { Search, type SearchHandle } from './Search'
 
@@ -11,6 +12,7 @@ export interface SidebarLink {
 }
 
 export interface SidebarSection {
+  id: string
   label: string
   links: SidebarLink[]
 }
@@ -70,15 +72,22 @@ export function Sidebar({ siteName, locale, sections, currentPath }: SidebarProp
           <kbd>Ctrl K</kbd>
         </button>
         <nav ref={nav} aria-label={text.resources}>
-          {sections.map(({ label, links }) => (
-            <section key={label}>
-              <h2>{label}</h2>
+          {sections.map(({ id, label, links }) => (
+            <details key={id} data-catalog={id} open suppressHydrationWarning>
+              <summary
+                onClick={({ currentTarget }) =>
+                  saveCollapsed(id, currentTarget.closest('details')?.open ?? false)
+                }
+              >
+                <h2>{label}</h2>
+                <IconChevronRight size={16} aria-hidden />
+              </summary>
               <ul>
                 {links.map((item) => (
                   <li key={item.path}>{link(item)}</li>
                 ))}
               </ul>
-            </section>
+            </details>
           ))}
         </nav>
         <div className="sidebar-footer">

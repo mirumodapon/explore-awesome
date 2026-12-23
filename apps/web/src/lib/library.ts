@@ -15,6 +15,7 @@ export type LibraryResource = Resource<CatalogId>
 export type LocalizedLibraryResource = LocalizedResource<CatalogId>
 
 export interface CatalogGroup {
+  id: CatalogId
   label: string
   resources: LocalizedLibraryResource[]
 }
@@ -44,6 +45,7 @@ export function groupByCatalog(
   const localized = resources.map((resource) => localizeResource(resource, locale))
   return catalogs
     .map(({ id, label }) => ({
+      id,
       label: label[locale],
       resources: localized.filter(({ catalog }) => catalog === id).toSorted(compare),
     }))

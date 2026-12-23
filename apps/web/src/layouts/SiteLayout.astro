@@ -1,6 +1,7 @@
 ---
 import '@fontsource-variable/jetbrains-mono'
 import { Sidebar } from '../components/Sidebar'
+import { COLLAPSED_CATALOGS_KEY } from '../lib/collapsed-catalogs'
 import { HTML_LANG, LOCALES, localizedPath, messages, type Locale } from '../lib/i18n'
 import { byTitle, getResources, groupByCatalog } from '../lib/library'
 import { site } from '../site'
@@ -25,7 +26,8 @@ const {
 } = Astro.props
 
 const sections = groupByCatalog(await getResources(), locale, byTitle).map(
-  ({ label, resources }) => ({
+  ({ id, label, resources }) => ({
+    id,
     label,
     links: resources.map(({ id, title }) => ({ title, path: `/${id}/` })),
   }),
@@ -60,6 +62,17 @@ const absolute = (target: Locale) => new URL(localizedPath(target, path), site.u
       sections={sections}
       currentPath={path}
     />
+    <script is:inline define:vars={{ storageKey: COLLAPSED_CATALOGS_KEY }}>
+      // Runs before first paint; waiting for hydration would flash every catalog open.
+      try {
+        for (const id of JSON.parse(localStorage.getItem(storageKey) ?? '[]')) {
+          const catalog = document.querySelector(`details[data-catalog="${CSS.escape(id)}"]`)
+          if (!catalog?.querySelector('[aria-current]')) catalog?.removeAttribute('open')
+        }
+      } catch {
+        localStorage.removeItem(storageKey)
+      }
+    </script>
     <main id="page-main">
       <slot />
     </main>

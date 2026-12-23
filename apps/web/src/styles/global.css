@@ -171,8 +171,31 @@ main .tabler-icon {
   overscroll-behavior: contain;
 }
 
+.sidebar summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 0.75rem -0.625rem 0.125rem;
+  padding: 0.125rem 0.625rem;
+  border-radius: var(--radius-small);
+  cursor: pointer;
+  list-style: none;
+}
+
+.sidebar summary::-webkit-details-marker {
+  display: none;
+}
+
+.sidebar summary:hover {
+  background: var(--surface);
+}
+
+.sidebar details[open] > summary .tabler-icon {
+  transform: rotate(90deg);
+}
+
 .sidebar h2 {
-  margin: 1rem 0 0.25rem;
+  margin: 0;
   font-size: 0.8125rem;
   font-weight: 700;
 }
@@ -615,7 +638,7 @@ main > * {
     display: none;
   }
 
-  .sidebar :is(.sidebar-brand, li a, .sidebar-footer a) {
+  .sidebar :is(.sidebar-brand, summary, li a, .sidebar-footer a) {
     display: flex;
     align-items: center;
     min-height: 2.75rem;
