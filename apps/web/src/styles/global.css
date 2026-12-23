@@ -34,6 +34,7 @@
 html {
   scroll-padding-top: 1.5rem;
   text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
@@ -206,7 +207,7 @@ main .tabler-icon {
   padding: 0.125rem 0.5rem;
 }
 
-.menu-button,
+.mobile-bar,
 .menu-backdrop {
   display: none;
 }
@@ -569,35 +570,55 @@ main > * {
 }
 
 @media (max-width: 56rem) {
-  html {
-    scroll-padding-top: 4.5rem;
+  :root {
+    --bar-height: calc(4rem + env(safe-area-inset-bottom));
+  }
+
+  html:has(.sidebar.is-open, .search-dialog[open]) {
+    overflow: hidden;
+  }
+
+  .mobile-bar {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 30;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+    height: var(--bar-height);
+    padding: 0.5rem 1rem calc(0.5rem + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--surface);
+    background: var(--mantle);
+  }
+
+  .mobile-bar button {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    justify-content: center;
   }
 
   .sidebar {
     visibility: hidden;
-    width: min(18rem, 85vw);
-    padding-top: 4.5rem;
-    border-radius: 0 var(--radius-large) var(--radius-large) 0;
+    bottom: var(--bar-height);
+    width: min(20rem, 85vw);
+    padding-top: calc(1rem + env(safe-area-inset-top));
+    padding-left: env(safe-area-inset-left);
+    border-radius: 0 var(--radius-large) 0 0;
   }
 
   .sidebar.is-open {
     visibility: visible;
   }
 
-  .sidebar li a {
-    padding: 0.5rem 0.625rem;
+  .sidebar .search-button {
+    display: none;
   }
 
-  .menu-button {
-    position: fixed;
-    top: 0.75rem;
-    left: 1.25rem;
-    z-index: 30;
+  .sidebar :is(.sidebar-brand, li a, .sidebar-footer a) {
     display: flex;
-    gap: 0.5rem;
     align-items: center;
     min-height: 2.75rem;
-    padding: 0 1rem;
   }
 
   .menu-backdrop {
@@ -608,13 +629,66 @@ main > * {
     background: rgb(17 17 27 / 55%);
   }
 
+  .search-dialog {
+    width: 100%;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .search-panel {
+    padding: calc(0.75rem + env(safe-area-inset-top)) 1rem calc(1rem + env(safe-area-inset-bottom));
+  }
+
+  .search-form {
+    position: sticky;
+    top: 0;
+    margin: calc(-0.75rem - env(safe-area-inset-top)) -1rem 0;
+    padding: calc(0.75rem + env(safe-area-inset-top)) 1rem 0.75rem;
+    background: var(--base);
+  }
+
+  /* iOS zooms the page when a focused input is smaller than 16px. */
+  .search-form input {
+    min-height: 2.75rem;
+    font-size: 1rem;
+  }
+
+  .search-form button {
+    width: 2.75rem;
+  }
+
+  .search-panel li a {
+    padding: 0.75rem;
+  }
+
   main {
     margin-left: 0;
-    padding: 5rem 1.25rem 4rem;
+    padding: calc(1.5rem + env(safe-area-inset-top)) 1.25rem calc(var(--bar-height) + 2rem);
+  }
+
+  .page-header {
+    margin-bottom: 1.5rem;
+  }
+
+  .page-meta a {
+    display: flex;
+    align-items: center;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+  }
+
+  .page-meta li {
+    display: flex;
+    align-items: center;
   }
 
   .resource-list li {
     grid-template-columns: 1fr auto;
+    min-height: 2.75rem;
     padding: 0.5rem 0;
   }
 

@@ -1,7 +1,9 @@
-import { IconLanguage, IconMenu2, IconX } from '@tabler/icons-react'
+import { IconLanguage, IconMenu2, IconSearch, IconX } from '@tabler/icons-react'
 import { useEffect, useRef, useState } from 'react'
 import { HTML_LANG, LOCALE_NAMES, localizedPath, messages, type Locale } from '../lib/i18n'
-import { Search } from './Search'
+import { Search, type SearchHandle } from './Search'
+
+const DESKTOP_QUERY = '(min-width: 56.0625rem)'
 
 export interface SidebarLink {
   title: string
@@ -23,6 +25,7 @@ interface SidebarProps {
 export function Sidebar({ siteName, locale, sections, currentPath }: SidebarProps) {
   const [isOpen, setIsOpen] = useState(false)
   const nav = useRef<HTMLElement>(null)
+  const search = useRef<SearchHandle>(null)
   const text = messages[locale]
   const otherLocale: Locale = locale === 'en' ? 'zh-hant' : 'en'
 
@@ -35,8 +38,17 @@ export function Sidebar({ siteName, locale, sections, currentPath }: SidebarProp
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key === 'Escape') setIsOpen(false)
     }
+    const closeOnDesktop = () => setIsOpen(false)
+    const main = document.querySelector('main')
+    const desktop = matchMedia(DESKTOP_QUERY)
+    main?.setAttribute('inert', '')
     document.addEventListener('keydown', closeOnEscape)
-    return () => document.removeEventListener('keydown', closeOnEscape)
+    desktop.addEventListener('change', closeOnDesktop)
+    return () => {
+      main?.removeAttribute('inert')
+      document.removeEventListener('keydown', closeOnEscape)
+      desktop.removeEventListener('change', closeOnDesktop)
+    }
   }, [isOpen])
 
   const link = ({ title, path }: SidebarLink) => (
@@ -47,22 +59,16 @@ export function Sidebar({ siteName, locale, sections, currentPath }: SidebarProp
 
   return (
     <>
-      <button
-        type="button"
-        className="menu-button"
-        aria-expanded={isOpen}
-        aria-controls="site-sidebar"
-        onClick={() => setIsOpen(!isOpen)}
-      >
-        {isOpen ? <IconX size={18} aria-hidden /> : <IconMenu2 size={18} aria-hidden />}
-        {isOpen ? text.close : text.menu}
-      </button>
       {isOpen && <div className="menu-backdrop" onClick={() => setIsOpen(false)} />}
       <aside id="site-sidebar" className={isOpen ? 'sidebar is-open' : 'sidebar'}>
         <a className="sidebar-brand" href={localizedPath(locale)}>
           {siteName}
         </a>
-        <Search locale={locale} />
+        <button type="button" className="search-button" onClick={() => search.current?.open()}>
+          <IconSearch size={16} aria-hidden />
+          <span>{text.search}</span>
+          <kbd>Ctrl K</kbd>
+        </button>
         <nav ref={nav} aria-label={text.resources}>
           {sections.map(({ label, links }) => (
             <section key={label}>
@@ -87,6 +93,22 @@ export function Sidebar({ siteName, locale, sections, currentPath }: SidebarProp
           </a>
         </div>
       </aside>
+      <div className="mobile-bar">
+        <button
+          type="button"
+          aria-expanded={isOpen}
+          aria-controls="site-sidebar"
+          onClick={() => setIsOpen(!isOpen)}
+        >
+          {isOpen ? <IconX size={20} aria-hidden /> : <IconMenu2 size={20} aria-hidden />}
+          {isOpen ? text.close : text.menu}
+        </button>
+        <button type="button" onClick={() => search.current?.open()}>
+          <IconSearch size={20} aria-hidden />
+          {text.search}
+        </button>
+      </div>
+      <Search ref={search} locale={locale} />
     </>
   )
 }
