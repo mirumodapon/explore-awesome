@@ -1,4 +1,5 @@
 ---
+import { IconExternalLink } from '@tabler/icons-react'
 import SiteLayout from '../../layouts/SiteLayout.astro'
 import { requireGitHubSource } from '../../lib/github-source'
 import { HTML_LANG, LOCALES, localeParam, localizedPath, messages } from '../../lib/i18n'
@@ -56,7 +57,10 @@ const readme =
         </li>
         {url && (
           <li data-pagefind-ignore>
-            <a href={url}>{text.website}</a>
+            <a href={url}>
+              {text.website}
+              <IconExternalLink size={14} aria-hidden />
+            </a>
           </li>
         )}
         {tags.map((tag) => (
@@ -89,7 +93,11 @@ const readme =
     {source && readme && (
       <section class="readme">
         <p class="readme-source" data-pagefind-ignore>
-          {text.readmeFrom} <a href={source.blobUrl}>{source.repository}</a>
+          {text.readmeFrom}{' '}
+          <a href={source.blobUrl}>
+            {source.repository}
+            <IconExternalLink size={14} aria-hidden />
+          </a>
         </p>
         <div class="prose" data-pagefind-weight="0.5">
           <Fragment set:html={readme} />

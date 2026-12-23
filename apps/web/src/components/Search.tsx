@@ -1,3 +1,4 @@
+import { IconSearch, IconX } from '@tabler/icons-react'
 import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react'
 import { messages, type Locale } from '../lib/i18n'
 import { loadSearch, search, type SearchResult } from '../lib/search'
@@ -68,6 +69,7 @@ export function Search({ locale }: SearchProps) {
   return (
     <>
       <button type="button" className="search-button" onClick={open}>
+        <IconSearch size={16} aria-hidden />
         <span>{text.search}</span>
         <kbd>Ctrl K</kbd>
       </button>
@@ -99,8 +101,8 @@ export function Search({ locale }: SearchProps) {
               spellCheck={false}
               onChange={(event) => setQuery(event.target.value)}
             />
-            <button type="button" onClick={() => dialog.current?.close()}>
-              {text.close}
+            <button type="button" aria-label={text.close} onClick={() => dialog.current?.close()}>
+              <IconX size={18} aria-hidden />
             </button>
           </form>
           <div role="status">

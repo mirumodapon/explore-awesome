@@ -1,3 +1,4 @@
+import { IconLanguage, IconMenu2, IconX } from '@tabler/icons-react'
 import { useEffect, useRef, useState } from 'react'
 import { HTML_LANG, LOCALE_NAMES, localizedPath, messages, type Locale } from '../lib/i18n'
 import { Search } from './Search'
@@ -53,6 +54,7 @@ export function Sidebar({ siteName, locale, sections, currentPath }: SidebarProp
         aria-controls="site-sidebar"
         onClick={() => setIsOpen(!isOpen)}
       >
+        {isOpen ? <IconX size={18} aria-hidden /> : <IconMenu2 size={18} aria-hidden />}
         {isOpen ? text.close : text.menu}
       </button>
       {isOpen && <div className="menu-backdrop" onClick={() => setIsOpen(false)} />}
@@ -80,6 +82,7 @@ export function Sidebar({ siteName, locale, sections, currentPath }: SidebarProp
             hrefLang={HTML_LANG[otherLocale]}
             lang={HTML_LANG[otherLocale]}
           >
+            <IconLanguage size={16} aria-hidden />
             {LOCALE_NAMES[otherLocale]}
           </a>
         </div>
