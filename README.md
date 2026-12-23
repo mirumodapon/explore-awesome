@@ -27,23 +27,25 @@ subtitle: Fast recursive text search
 catalog: cli
 tags: [search, rust]
 date: 2026-12-23
-source: https://raw.githubusercontent.com/BurntSushi/ripgrep/master/README.md
+sources:
+  - https://raw.githubusercontent.com/BurntSushi/ripgrep/master/README.md
+  - https://raw.githubusercontent.com/BurntSushi/ripgrep/master/GUIDE.md
 url: https://github.com/BurntSushi/ripgrep
 ---
-自己的心得寫在這裡，會顯示在 README 前面。
+自己的心得寫在這裡，會顯示在 sources 前面。
 ```
 
-| 欄位       | 必填 | 說明                                     |
-| ---------- | ---- | ---------------------------------------- |
-| `title`    | 是   | 標題，每個語言的檔案都要寫               |
-| `subtitle` | 否   | 一句說明                                 |
-| `catalog`  | 是   | 側邊欄分類，可用的值在 `src/catalogs.ts` |
-| `date`     | 是   | 加入日期                                 |
-| `tags`     | 否   | 小寫英數字，可用連字號                   |
-| `source`   | 否   | GitHub raw 網址，在 build 時抓取         |
-| `url`      | 否   | 官網或 repo                              |
+| 欄位       | 必填 | 說明                                                           |
+| ---------- | ---- | -------------------------------------------------------------- |
+| `title`    | 是   | 標題，每個語言的檔案都要寫                                     |
+| `subtitle` | 否   | 一句說明                                                       |
+| `catalog`  | 是   | 側邊欄分類，可用的值在 `src/catalogs.ts`                       |
+| `date`     | 是   | 加入日期                                                       |
+| `tags`     | 否   | 小寫英數字，可用連字號                                         |
+| `sources`  | 否   | GitHub raw 網址，一個網址或一份清單，依序顯示，在 build 時抓取 |
+| `url`      | 否   | 官網或 repo                                                    |
 
-`catalog`、`date`、`tags`、`source`、`url` 兩種語言共用，寫在其中一個檔案就好。
+`catalog`、`date`、`tags`、`sources`、`url` 兩種語言共用，寫在其中一個檔案就好。
 
 ## 使用者推薦
 
@@ -62,4 +64,4 @@ recommends:
 
 站名、介紹與正式網址在 `apps/web/src/site.ts`。設定 `url` 後才會輸出 canonical 與 hreflang。
 
-README 抓取失敗時，依序使用上次 build 留在 `dist/sources/` 的版本，以及 `url` 網站上的版本。
+抓取失敗時，依序使用上次 build 留在 `dist/sources/` 的版本，以及 `url` 網站上的版本。

@@ -14,7 +14,7 @@ interface SharedFields<Catalog extends string> {
   catalog?: Catalog | undefined
   tags?: string[] | undefined
   date?: Date | undefined
-  source?: string | undefined
+  sources?: string[] | undefined
   url?: string | undefined
 }
 
@@ -35,7 +35,7 @@ export interface Resource<Catalog extends string = string> {
   catalog: Catalog
   tags: string[]
   date: Date
-  source: string | undefined
+  sources: string[]
   url: string | undefined
   content: Partial<Record<Locale, ResourceContent>>
 }
@@ -111,7 +111,7 @@ function mergeVariants<Catalog extends string>(
     catalog,
     date,
     tags: shared('tags') ?? [],
-    source: shared('source'),
+    sources: shared('sources') ?? [],
     url: shared('url'),
     content,
   }

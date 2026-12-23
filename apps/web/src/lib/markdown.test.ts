@@ -45,6 +45,12 @@ describe('renderRemoteMarkdown', () => {
     )
   })
 
+  it('keeps anchors of several documents on one page apart', async () => {
+    const html = await renderRemoteMarkdown('## Usage\n\n[go](#usage)', source, 'source-2-')
+    expect(html).toContain('id="source-2-usage"')
+    expect(html).toContain('href="#source-2-usage"')
+  })
+
   it('drops frontmatter and leaves template syntax untouched', async () => {
     const html = await renderRemote('---\ntitle: secret\n---\n{{ value }}')
     expect(html).toContain('{{ value }}')

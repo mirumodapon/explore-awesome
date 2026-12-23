@@ -4,7 +4,7 @@ subtitle: 互動式模糊搜尋
 catalog: cli
 tags: [search, go]
 date: 2026-12-22
-source: https://raw.githubusercontent.com/junegunn/fzf/master/README.md
+sources: https://raw.githubusercontent.com/junegunn/fzf/master/README.md
 url: https://junegunn.github.io/fzf/
 ---
 

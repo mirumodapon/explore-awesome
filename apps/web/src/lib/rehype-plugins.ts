@@ -64,6 +64,22 @@ export function rehypeResolveGitHubUrls(source: GitHubSource) {
   }
 }
 
+export function rehypePrefixIds(prefix: string) {
+  return (tree: Root) => {
+    visit(tree, 'element', (node) => {
+      rewrite(node, 'id', (id) => prefix + id)
+      rewrite(node, 'name', (name) => prefix + name)
+      rewrite(node, 'href', (href) =>
+        href.startsWith('#') && href.length > 1 ? `#${prefix}${href.slice(1)}` : href,
+      )
+      const describedBy = node.properties['ariaDescribedBy']
+      if (Array.isArray(describedBy)) {
+        node.properties['ariaDescribedBy'] = describedBy.map((id) => `${prefix}${id}`)
+      }
+    })
+  }
+}
+
 function rewrite(node: Element, property: string, transform: (value: string) => string) {
   const value = node.properties[property]
   if (typeof value === 'string') node.properties[property] = transform(value)

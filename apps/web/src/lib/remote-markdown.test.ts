@@ -40,7 +40,7 @@ const load = (url: string | undefined = undefined) =>
     retryDelaysMs: [0, 0],
   })
 
-const saveBackup = (value: SourceSnapshot) =>
+const saveBackup = (...value: SourceSnapshot[]) =>
   writeFile(join(backupDirectory, 'resource.json'), JSON.stringify(value))
 
 describe('loadRemoteMarkdown', () => {
@@ -52,11 +52,11 @@ describe('loadRemoteMarkdown', () => {
 
   it('retries server errors but not missing files', async () => {
     const failing = stubFetch({ [source]: () => new Response('', { status: 503 }) })
-    await expect(load()).rejects.toThrow('README of "resource"')
+    await expect(load()).rejects.toThrow('README.md for "resource"')
     expect(failing).toHaveBeenCalledTimes(3)
 
     const missing = stubFetch({})
-    await expect(load()).rejects.toThrow('README of "resource"')
+    await expect(load()).rejects.toThrow('README.md for "resource"')
     expect(missing).toHaveBeenCalledTimes(1)
   })
 
@@ -69,9 +69,16 @@ describe('loadRemoteMarkdown', () => {
 
   it('falls back to the published site when there is no local copy', async () => {
     stubFetch({
-      [`${siteUrl}/sources/resource.json`]: () => Response.json(snapshot('from site')),
+      [`${siteUrl}/sources/resource.json`]: () => Response.json([snapshot('from site')]),
     })
     expect((await load(siteUrl)).markdown).toBe('from site')
+  })
+
+  it('picks the copy that belongs to the source', async () => {
+    const other = 'https://raw.githubusercontent.com/o/r/main/GUIDE.md'
+    await saveBackup(snapshot('guide', other), snapshot('readme'))
+    stubFetch({})
+    expect((await load()).markdown).toBe('readme')
   })
 
   it('ignores a copy of a different source', async () => {

@@ -58,7 +58,11 @@ export const byNewest = (a: LocalizedLibraryResource, b: LocalizedLibraryResourc
 
 const snapshots = new Map<string, Promise<SourceSnapshot>>()
 
-export function getSnapshot(id: string, source: string): Promise<SourceSnapshot> {
+export function getSnapshots({ id, sources }: LibraryResource): Promise<SourceSnapshot[]> {
+  return Promise.all(sources.map((source) => getSnapshot(id, source)))
+}
+
+function getSnapshot(id: string, source: string): Promise<SourceSnapshot> {
   const key = `${id} ${source}`
   const pending = snapshots.get(key) ?? loadRemoteMarkdown({ id, source, siteUrl: site.url })
   snapshots.set(key, pending)

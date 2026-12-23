@@ -50,11 +50,13 @@ export async function loadRemoteMarkdown({
       (await readLocalBackup(id, source, backupDirectory)) ??
       (await fetchPublishedBackup(id, source, siteUrl))
     if (!backup) {
-      throw new Error(`Cannot load the README of "${id}" and no earlier copy exists`, {
+      throw new Error(`Cannot load ${source} for "${id}" and no earlier copy exists`, {
         cause: error,
       })
     }
-    console.warn(`[sources] ${id}: using the copy from ${backup.fetchedAt} (${describe(error)})`)
+    console.warn(
+      `[sources] ${id}: using the copy of ${source} from ${backup.fetchedAt} (${describe(error)})`,
+    )
     return backup
   }
 }
@@ -79,7 +81,7 @@ async function fetchText(url: string): Promise<string> {
 
 async function readLocalBackup(id: string, source: string, directory: string) {
   try {
-    return parseSnapshot(await readFile(join(directory, `${id}.json`), 'utf8'), source)
+    return findSnapshot(await readFile(join(directory, `${id}.json`), 'utf8'), source)
   } catch {
     return undefined
   }
@@ -89,19 +91,22 @@ async function fetchPublishedBackup(id: string, source: string, siteUrl: string 
   if (siteUrl === undefined) return undefined
   try {
     const url = new URL(`/${PUBLISHED_DIRECTORY}/${id}.json`, siteUrl)
-    return parseSnapshot(await fetchText(url.href), source)
+    return findSnapshot(await fetchText(url.href), source)
   } catch {
     return undefined
   }
 }
 
-function parseSnapshot(json: string, expectedSource: string): SourceSnapshot | undefined {
-  const value: unknown = JSON.parse(json)
-  if (typeof value !== 'object' || value === null) return undefined
+function findSnapshot(json: string, source: string): SourceSnapshot | undefined {
+  const snapshots: unknown = JSON.parse(json)
+  if (!Array.isArray(snapshots)) return undefined
+  return snapshots.filter(isSnapshot).find((snapshot) => snapshot.source === source)
+}
+
+function isSnapshot(value: unknown): value is SourceSnapshot {
+  if (typeof value !== 'object' || value === null) return false
   const { source, fetchedAt, markdown } = value as Partial<Record<keyof SourceSnapshot, unknown>>
-  if (source !== expectedSource) return undefined
-  if (typeof fetchedAt !== 'string' || typeof markdown !== 'string') return undefined
-  return { source, fetchedAt, markdown }
+  return [source, fetchedAt, markdown].every((field) => typeof field === 'string')
 }
 
 function describe(error: unknown): string {

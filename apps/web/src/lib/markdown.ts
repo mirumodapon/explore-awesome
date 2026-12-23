@@ -8,7 +8,12 @@ import remarkParse from 'remark-parse'
 import remarkRehype from 'remark-rehype'
 import { unified } from 'unified'
 import type { GitHubSource } from './github-source'
-import { rehypeCallouts, rehypeRemoveLeadingTitle, rehypeResolveGitHubUrls } from './rehype-plugins'
+import {
+  rehypeCallouts,
+  rehypePrefixIds,
+  rehypeRemoveLeadingTitle,
+  rehypeResolveGitHubUrls,
+} from './rehype-plugins'
 
 const FRONTMATTER = /^\uFEFF?---\r?\n[\s\S]*?\r?\n---(?:\r?\n|$)/
 
@@ -16,17 +21,18 @@ const FRONTMATTER = /^\uFEFF?---\r?\n[\s\S]*?\r?\n---(?:\r?\n|$)/
 const remoteSchema = { ...defaultSchema, clobberPrefix: '' }
 
 export async function renderMarkdown(markdown: string): Promise<string> {
-  return String(await finish(createParser()).process(markdown))
+  return String(await finish(createParser(), '').process(markdown))
 }
 
 export async function renderRemoteMarkdown(
   markdown: string,
   source: GitHubSource,
+  idPrefix = '',
 ): Promise<string> {
   const parser = createParser()
     .use(rehypeSanitize, remoteSchema)
     .use(rehypeResolveGitHubUrls, source)
-  return String(await finish(parser).process(markdown.replace(FRONTMATTER, '')))
+  return String(await finish(parser, idPrefix).process(markdown.replace(FRONTMATTER, '')))
 }
 
 function createParser() {
@@ -37,10 +43,11 @@ function createParser() {
     .use(rehypeRaw)
 }
 
-function finish(parser: ReturnType<typeof createParser>) {
+function finish(parser: ReturnType<typeof createParser>, idPrefix: string) {
   return parser
     .use(rehypeRemoveLeadingTitle)
     .use(rehypeSlug)
+    .use(rehypePrefixIds, idPrefix)
     .use(rehypeCallouts)
     .use(rehypeShiki, {
       themes: { light: 'catppuccin-latte', dark: 'catppuccin-mocha' },

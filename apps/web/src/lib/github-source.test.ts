@@ -3,7 +3,7 @@ import { parseGitHubSource } from './github-source'
 
 it('derives raw and blob locations', () => {
   expect(parseGitHubSource('https://raw.githubusercontent.com/o/r/main/docs/a.md')).toEqual({
-    repository: 'o/r',
+    label: 'o/r/docs/a.md',
     rawUrl: 'https://raw.githubusercontent.com/o/r/main/docs/a.md',
     rawRoot: 'https://raw.githubusercontent.com/o/r/main/',
     blobUrl: 'https://github.com/o/r/blob/main/docs/a.md',

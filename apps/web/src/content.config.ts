@@ -6,6 +6,10 @@ import { parseGitHubSource } from './lib/github-source'
 
 const webUrl = z.url({ protocol: /^https?$/ })
 
+const githubUrl = z.string().refine((url) => parseGitHubSource(url) !== undefined, {
+  message: 'must look like https://raw.githubusercontent.com/<owner>/<repo>/<ref>/<path>.md',
+})
+
 const resources = defineCollection({
   loader: glob({
     base: './src/content/resources',
@@ -20,11 +24,9 @@ const resources = defineCollection({
       .array(z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'use lowercase words and hyphens'))
       .optional(),
     date: z.date().optional(),
-    source: z
-      .string()
-      .refine((source) => parseGitHubSource(source) !== undefined, {
-        message: 'must look like https://raw.githubusercontent.com/<owner>/<repo>/<ref>/<path>.md',
-      })
+    sources: z
+      .union([githubUrl.transform((url) => [url]), z.array(githubUrl).min(1)])
+      .refine((urls) => new Set(urls).size === urls.length, { message: 'must not repeat a url' })
       .optional(),
     url: webUrl.optional(),
   }),

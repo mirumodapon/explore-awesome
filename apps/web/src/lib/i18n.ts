@@ -22,7 +22,7 @@ const en = {
   onlyAvailableIn: 'Only available in Chinese',
   taggedWith: 'Tag: ',
   website: 'Website',
-  readmeFrom: 'README from',
+  contentFrom: 'From',
 }
 
 export type Messages = typeof en
@@ -43,7 +43,7 @@ export const messages: Localized<Messages> = {
     onlyAvailableIn: '目前只有英文版',
     taggedWith: '標籤：',
     website: '網站',
-    readmeFrom: 'README 來源',
+    contentFrom: '來源',
   },
 }
 
