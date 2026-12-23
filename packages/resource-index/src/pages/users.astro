@@ -1,8 +1,8 @@
 ---
-import SiteLayout from '../../../layouts/SiteLayout.astro'
-import { LOCALES, localeParam, localizedPath, messages } from '../../../lib/i18n'
-import { getRecommenders, getResources } from '../../../lib/library'
-import { localizeResource } from '../../../lib/resources'
+import SiteLayout from '../layouts/SiteLayout.astro'
+import { LOCALES, localeParam, localizedPath, messages } from '../lib/i18n'
+import { getRecommenders, getResources } from '../lib/library'
+import { localizeResource } from '../lib/resources'
 
 export function getStaticPaths() {
   return LOCALES.map((locale) => ({ params: { locale: localeParam(locale) }, props: { locale } }))

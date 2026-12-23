@@ -1,9 +1,9 @@
 ---
-import ResourceList from '../../../components/ResourceList.astro'
-import SiteLayout from '../../../layouts/SiteLayout.astro'
-import { LOCALES, localeParam, messages } from '../../../lib/i18n'
-import { getResources } from '../../../lib/library'
-import { byOrder, localizeResource } from '../../../lib/resources'
+import ResourceList from '../components/ResourceList.astro'
+import SiteLayout from '../layouts/SiteLayout.astro'
+import { LOCALES, localeParam, messages } from '../lib/i18n'
+import { getResources } from '../lib/library'
+import { byOrder, localizeResource } from '../lib/resources'
 
 export async function getStaticPaths() {
   const resources = await getResources()

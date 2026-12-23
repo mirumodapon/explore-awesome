@@ -5,38 +5,19 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build && pagefind --site dist",
+    "build": "astro build",
     "preview": "astro preview",
-    "typecheck": "astro check",
-    "test": "vitest run --passWithNoTests"
+    "typecheck": "astro check"
   },
   "dependencies": {
     "@astrojs/react": "catalog:",
-    "@fontsource-variable/jetbrains-mono": "catalog:",
-    "@shikijs/rehype": "catalog:",
-    "@tabler/icons-react": "catalog:",
+    "@repo/resource-index": "workspace:*",
     "astro": "catalog:",
-    "hast-util-to-string": "catalog:",
     "react": "catalog:",
-    "react-dom": "catalog:",
-    "rehype-raw": "catalog:",
-    "rehype-sanitize": "catalog:",
-    "rehype-slug": "catalog:",
-    "rehype-stringify": "catalog:",
-    "remark-gfm": "catalog:",
-    "remark-parse": "catalog:",
-    "remark-rehype": "catalog:",
-    "unified": "catalog:",
-    "unist-util-visit": "catalog:"
+    "react-dom": "catalog:"
   },
   "devDependencies": {
     "@astrojs/check": "catalog:",
-    "@types/hast": "catalog:",
-    "@types/node": "catalog:",
-    "@types/react": "catalog:",
-    "@types/react-dom": "catalog:",
-    "pagefind": "catalog:",
-    "typescript": "catalog:",
-    "vitest": "catalog:"
+    "typescript": "catalog:"
   }
 }

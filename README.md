@@ -39,7 +39,7 @@ url: https://github.com/BurntSushi/ripgrep
 | ---------- | ---- | -------------------------------------------------------------- |
 | `title`    | 是   | 標題，每個語言的檔案都要寫                                     |
 | `subtitle` | 否   | 一句說明                                                       |
-| `catalog`  | 是   | 側邊欄分類，可用的值在 `src/catalogs.ts`                       |
+| `catalog`  | 是   | 側邊欄分類，可用的值在 `site.config.ts`                        |
 | `date`     | 是   | 加入日期                                                       |
 | `order`    | 否   | 排序數字，小的在前；沒設定的排在後面，依標題字母排序           |
 | `tags`     | 否   | 小寫英數字，可用連字號                                         |
@@ -63,6 +63,12 @@ recommends:
 
 ## 網站設定
 
-站名、介紹與正式網址在 `apps/web/src/site.ts`。設定 `url` 後才會輸出 canonical 與 hreflang。
+功能都在 `packages/resource-index`，`apps/web` 只有設定與內容：
+
+- `site.config.ts`：站名、介紹、分類與正式網址
+- `src/content/`：資源與使用者推薦
+- `public/`：favicon 等靜態檔案
+
+在 `site.config.ts` 設定 `url` 後才會輸出 canonical 與 hreflang。
 
 抓取失敗時，依序使用上次 build 留在 `dist/sources/` 的版本，以及 `url` 網站上的版本。

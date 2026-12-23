@@ -5,7 +5,6 @@ import { setTimeout as sleep } from 'node:timers/promises'
 const FETCH_TIMEOUT_MS = 10_000
 const RETRY_DELAYS_MS = [500, 1_500]
 
-export const BACKUP_DIRECTORY = '.cache/sources'
 export const PUBLISHED_DIRECTORY = 'sources'
 
 export interface SourceSnapshot {
@@ -18,7 +17,7 @@ interface RemoteMarkdownOptions {
   id: string
   source: string
   siteUrl: string | undefined
-  backupDirectory?: string
+  backupDirectory: string
   retryDelaysMs?: readonly number[]
 }
 
@@ -39,7 +38,7 @@ export async function loadRemoteMarkdown({
   id,
   source,
   siteUrl,
-  backupDirectory = BACKUP_DIRECTORY,
+  backupDirectory,
   retryDelaysMs = RETRY_DELAYS_MS,
 }: RemoteMarkdownOptions): Promise<SourceSnapshot> {
   try {

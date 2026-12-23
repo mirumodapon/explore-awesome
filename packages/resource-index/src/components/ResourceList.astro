@@ -1,10 +1,10 @@
 ---
 import { HTML_LANG, localizedPath, type Locale } from '../lib/i18n'
-import type { LocalizedLibraryResource } from '../lib/library'
+import type { LocalizedResource } from '../lib/resources'
 
 interface Props {
   locale: Locale
-  items: { resource: LocalizedLibraryResource; note?: string | undefined }[]
+  items: { resource: LocalizedResource; note?: string | undefined }[]
 }
 
 const { locale, items } = Astro.props

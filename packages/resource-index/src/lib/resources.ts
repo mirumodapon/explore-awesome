@@ -10,8 +10,8 @@ const RESERVED_IDS: ReadonlySet<string> = new Set([
   'users',
 ])
 
-interface SharedFields<Catalog extends string> {
-  catalog?: Catalog | undefined
+interface SharedFields {
+  catalog?: string | undefined
   tags?: string[] | undefined
   date?: Date | undefined
   order?: number | undefined
@@ -19,10 +19,10 @@ interface SharedFields<Catalog extends string> {
   url?: string | undefined
 }
 
-export interface ResourceFile<Catalog extends string = string> {
+export interface ResourceFile {
   name: string
   body: string
-  data: SharedFields<Catalog> & { title: string; subtitle?: string | undefined }
+  data: SharedFields & { title: string; subtitle?: string | undefined }
 }
 
 export interface ResourceContent {
@@ -31,9 +31,9 @@ export interface ResourceContent {
   body: string
 }
 
-export interface Resource<Catalog extends string = string> {
+export interface Resource {
   id: string
-  catalog: Catalog
+  catalog: string
   tags: string[]
   date: Date
   order: number | undefined
@@ -42,17 +42,15 @@ export interface Resource<Catalog extends string = string> {
   content: Partial<Record<Locale, ResourceContent>>
 }
 
-export interface LocalizedResource<Catalog extends string = string> extends Resource<Catalog> {
+export interface LocalizedResource extends Resource {
   contentLocale: Locale
   title: string
   subtitle: string | undefined
   body: string
 }
 
-export function mergeResources<Catalog extends string>(
-  files: readonly ResourceFile<Catalog>[],
-): Resource<Catalog>[] {
-  const byId = new Map<string, Partial<Record<Locale, ResourceFile<Catalog>>>>()
+export function mergeResources(files: readonly ResourceFile[]): Resource[] {
+  const byId = new Map<string, Partial<Record<Locale, ResourceFile>>>()
   for (const file of files) {
     const { id, locale } = parseFileName(file.name)
     const variants = byId.get(id) ?? {}
@@ -62,10 +60,7 @@ export function mergeResources<Catalog extends string>(
   return [...byId].map(([id, variants]) => mergeVariants(id, variants))
 }
 
-export function localizeResource<Catalog extends string>(
-  resource: Resource<Catalog>,
-  locale: Locale,
-): LocalizedResource<Catalog> {
+export function localizeResource(resource: Resource, locale: Locale): LocalizedResource {
   for (const contentLocale of [locale, ...LOCALES]) {
     const content = resource.content[contentLocale]
     if (content) return { ...resource, ...content, contentLocale }
@@ -89,12 +84,9 @@ function parseFileName(name: string): { id: string; locale: Locale } {
   return { id, locale: suffix ?? DEFAULT_LOCALE }
 }
 
-function mergeVariants<Catalog extends string>(
-  id: string,
-  variants: Partial<Record<Locale, ResourceFile<Catalog>>>,
-): Resource<Catalog> {
+function mergeVariants(id: string, variants: Partial<Record<Locale, ResourceFile>>): Resource {
   const files = LOCALES.flatMap((locale) => variants[locale] ?? [])
-  const shared = <Key extends keyof SharedFields<Catalog>>(key: Key) =>
+  const shared = <Key extends keyof SharedFields>(key: Key) =>
     files.find(({ data }) => data[key] !== undefined)?.data[key]
 
   const catalog = shared('catalog')

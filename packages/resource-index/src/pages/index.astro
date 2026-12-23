@@ -1,9 +1,9 @@
 ---
-import ResourceList from '../../components/ResourceList.astro'
-import SiteLayout from '../../layouts/SiteLayout.astro'
-import { LOCALES, localeParam } from '../../lib/i18n'
-import { getResources, groupByCatalog } from '../../lib/library'
-import { site } from '../../site'
+import ResourceList from '../components/ResourceList.astro'
+import SiteLayout from '../layouts/SiteLayout.astro'
+import { LOCALES, localeParam } from '../lib/i18n'
+import { getResources, groupByCatalog } from '../lib/library'
+import { site } from 'virtual:resource-index'
 
 export function getStaticPaths() {
   return LOCALES.map((locale) => ({ params: { locale: localeParam(locale) }, props: { locale } }))

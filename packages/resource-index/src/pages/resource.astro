@@ -1,12 +1,12 @@
 ---
 import { IconExternalLink } from '@tabler/icons-react'
-import SiteLayout from '../../layouts/SiteLayout.astro'
-import { requireGitHubSource } from '../../lib/github-source'
-import { HTML_LANG, LOCALES, localeParam, localizedPath, messages } from '../../lib/i18n'
-import { getRecommenders, getResources, getSnapshots } from '../../lib/library'
-import { renderMarkdown, renderRemoteMarkdown } from '../../lib/markdown'
-import { recommendersOf } from '../../lib/recommendations'
-import { localizeResource } from '../../lib/resources'
+import SiteLayout from '../layouts/SiteLayout.astro'
+import { requireGitHubSource } from '../lib/github-source'
+import { HTML_LANG, LOCALES, localeParam, localizedPath, messages } from '../lib/i18n'
+import { getRecommenders, getResources, getSnapshots } from '../lib/library'
+import { renderMarkdown, renderRemoteMarkdown } from '../lib/markdown'
+import { recommendersOf } from '../lib/recommendations'
+import { localizeResource } from '../lib/resources'
 
 export async function getStaticPaths() {
   const [resources, recommenders] = await Promise.all([getResources(), getRecommenders()])

@@ -281,6 +281,28 @@ importers:
       '@astrojs/react':
         specifier: 'catalog:'
         version: 7.1.11(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(astro@7.5.3(@types/node@26.6.12)(yaml@2.9.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.5(@types/node@26.6.12)(yaml@2.9.1))
+      '@repo/resource-index':
+        specifier: workspace:*
+        version: link:../../packages/resource-index
+      astro:
+        specifier: 'catalog:'
+        version: 7.5.3(@types/node@26.6.12)(yaml@2.9.1)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@astrojs/check':
+        specifier: 'catalog:'
+        version: 0.9.12(prettier@3.10.3)(typescript@6.0.3)
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+
+  packages/resource-index:
+    dependencies:
       '@fontsource-variable/jetbrains-mono':
         specifier: 'catalog:'
         version: 5.3.1
@@ -290,18 +312,12 @@ importers:
       '@tabler/icons-react':
         specifier: 'catalog:'
         version: 3.61.0(react@19.3.1)
-      astro:
-        specifier: 'catalog:'
-        version: 7.5.3(@types/node@26.6.12)(yaml@2.9.1)
       hast-util-to-string:
         specifier: 'catalog:'
         version: 3.0.1
-      react:
+      pagefind:
         specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
+        version: 1.6.0
       rehype-raw:
         specifier: 'catalog:'
         version: 7.0.0
@@ -333,6 +349,9 @@ importers:
       '@astrojs/check':
         specifier: 'catalog:'
         version: 0.9.12(prettier@3.10.3)(typescript@6.0.3)
+      '@astrojs/react':
+        specifier: 'catalog:'
+        version: 7.1.11(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(astro@7.5.3(@types/node@26.6.12)(yaml@2.9.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.5(@types/node@26.6.12)(yaml@2.9.1))
       '@types/hast':
         specifier: 'catalog:'
         version: 3.0.5
@@ -345,9 +364,15 @@ importers:
       '@types/react-dom':
         specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.4)
-      pagefind:
+      astro:
         specifier: 'catalog:'
-        version: 1.6.0
+        version: 7.5.3(@types/node@26.6.12)(yaml@2.9.1)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
       typescript:
         specifier: 'catalog:'
         version: 6.0.3
