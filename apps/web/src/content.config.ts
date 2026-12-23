@@ -24,6 +24,7 @@ const resources = defineCollection({
       .array(z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'use lowercase words and hyphens'))
       .optional(),
     date: z.date().optional(),
+    order: z.number().optional(),
     sources: z
       .union([githubUrl.transform((url) => [url]), z.array(githubUrl).min(1)])
       .refine((urls) => new Set(urls).size === urls.length, { message: 'must not repeat a url' })

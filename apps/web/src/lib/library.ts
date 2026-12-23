@@ -5,6 +5,7 @@ import type { Locale } from './i18n'
 import { assertKnownResources, type Recommender } from './recommendations'
 import { loadRemoteMarkdown, type SourceSnapshot } from './remote-markdown'
 import {
+  byOrder,
   localizeResource,
   mergeResources,
   type LocalizedResource,
@@ -40,23 +41,16 @@ export async function getRecommenders(): Promise<Recommender[]> {
 export function groupByCatalog(
   resources: readonly LibraryResource[],
   locale: Locale,
-  compare: (a: LocalizedLibraryResource, b: LocalizedLibraryResource) => number,
 ): CatalogGroup[] {
   const localized = resources.map((resource) => localizeResource(resource, locale))
   return catalogs
     .map(({ id, label }) => ({
       id,
       label: label[locale],
-      resources: localized.filter(({ catalog }) => catalog === id).toSorted(compare),
+      resources: localized.filter(({ catalog }) => catalog === id).toSorted(byOrder),
     }))
     .filter((group) => group.resources.length > 0)
 }
-
-export const byTitle = (a: LocalizedLibraryResource, b: LocalizedLibraryResource) =>
-  a.title.localeCompare(b.title)
-
-export const byNewest = (a: LocalizedLibraryResource, b: LocalizedLibraryResource) =>
-  b.date.getTime() - a.date.getTime() || byTitle(a, b)
 
 const snapshots = new Map<string, Promise<SourceSnapshot>>()
 

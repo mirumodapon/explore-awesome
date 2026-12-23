@@ -14,6 +14,7 @@ interface SharedFields<Catalog extends string> {
   catalog?: Catalog | undefined
   tags?: string[] | undefined
   date?: Date | undefined
+  order?: number | undefined
   sources?: string[] | undefined
   url?: string | undefined
 }
@@ -35,6 +36,7 @@ export interface Resource<Catalog extends string = string> {
   catalog: Catalog
   tags: string[]
   date: Date
+  order: number | undefined
   sources: string[]
   url: string | undefined
   content: Partial<Record<Locale, ResourceContent>>
@@ -69,6 +71,11 @@ export function localizeResource<Catalog extends string>(
     if (content) return { ...resource, ...content, contentLocale }
   }
   throw new Error(`Resource "${resource.id}" has no content`)
+}
+
+export function byOrder(a: LocalizedResource, b: LocalizedResource): number {
+  const [first, second] = [a.order ?? Infinity, b.order ?? Infinity]
+  return first === second ? a.title.localeCompare(b.title, 'en') : first - second
 }
 
 function parseFileName(name: string): { id: string; locale: Locale } {
@@ -110,6 +117,7 @@ function mergeVariants<Catalog extends string>(
     id,
     catalog,
     date,
+    order: shared('order'),
     tags: shared('tags') ?? [],
     sources: shared('sources') ?? [],
     url: shared('url'),

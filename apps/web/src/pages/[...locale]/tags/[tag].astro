@@ -2,8 +2,8 @@
 import ResourceList from '../../../components/ResourceList.astro'
 import SiteLayout from '../../../layouts/SiteLayout.astro'
 import { LOCALES, localeParam, messages } from '../../../lib/i18n'
-import { byNewest, getResources } from '../../../lib/library'
-import { localizeResource } from '../../../lib/resources'
+import { getResources } from '../../../lib/library'
+import { byOrder, localizeResource } from '../../../lib/resources'
 
 export async function getStaticPaths() {
   const resources = await getResources()
@@ -17,7 +17,7 @@ export async function getStaticPaths() {
         resources: resources
           .filter((resource) => resource.tags.includes(tag))
           .map((resource) => localizeResource(resource, locale))
-          .toSorted(byNewest),
+          .toSorted(byOrder),
       },
     })),
   )

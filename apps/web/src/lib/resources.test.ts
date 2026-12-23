@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { localizeResource, mergeResources, type ResourceFile } from './resources'
+import { byOrder, localizeResource, mergeResources, type ResourceFile } from './resources'
 
 const date = new Date('2026-12-23')
 const file = (name: string, data: Partial<ResourceFile['data']> = {}): ResourceFile => ({
@@ -54,4 +54,16 @@ describe('localizeResource', () => {
     })
     expect(localizeResource(chinese!, 'en').contentLocale).toBe('zh-hant')
   })
+})
+
+it('sorts by order first and alphabetically when it is not set', () => {
+  const sorted = mergeResources([
+    file('ripgrep', { catalog: 'cli', date }),
+    file('zoxide', { catalog: 'cli', date, order: 2 }),
+    file('bat', { catalog: 'cli', date }),
+    file('fzf', { catalog: 'cli', date, order: 1 }),
+  ])
+    .map((resource) => localizeResource(resource, 'en'))
+    .toSorted(byOrder)
+  expect(sorted.map(({ id }) => id)).toEqual(['fzf', 'zoxide', 'bat', 'ripgrep'])
 })

@@ -41,11 +41,12 @@ url: https://github.com/BurntSushi/ripgrep
 | `subtitle` | 否   | 一句說明                                                       |
 | `catalog`  | 是   | 側邊欄分類，可用的值在 `src/catalogs.ts`                       |
 | `date`     | 是   | 加入日期                                                       |
+| `order`    | 否   | 排序數字，小的在前；沒設定的排在後面，依標題字母排序           |
 | `tags`     | 否   | 小寫英數字，可用連字號                                         |
 | `sources`  | 否   | GitHub raw 網址，一個網址或一份清單，依序顯示，在 build 時抓取 |
 | `url`      | 否   | 官網或 repo                                                    |
 
-`catalog`、`date`、`tags`、`sources`、`url` 兩種語言共用，寫在其中一個檔案就好。
+`catalog`、`date`、`order`、`tags`、`sources`、`url` 兩種語言共用，寫在其中一個檔案就好。
 
 ## 使用者推薦
 
