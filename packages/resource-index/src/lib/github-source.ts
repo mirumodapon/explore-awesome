@@ -1,6 +1,7 @@
 const RAW_HOST = 'raw.githubusercontent.com'
 
 export interface GitHubSource {
+  repository: string
   label: string
   rawUrl: string
   rawRoot: string
@@ -25,12 +26,21 @@ export function parseGitHubSource(source: string): GitHubSource | undefined {
   const rawRoot = `https://${RAW_HOST}/${repository}/${ref}/`
   const blobRoot = `https://github.com/${repository}/blob/${ref}/`
   return {
+    repository,
     label: `${repository}/${path}`,
     rawUrl: rawRoot + path,
     rawRoot,
     blobUrl: blobRoot + path,
     blobRoot,
   }
+}
+
+export function parseRepositoryUrl(address: string): string | undefined {
+  if (!URL.canParse(address)) return undefined
+  const { hostname, pathname } = new URL(address)
+  const [owner, repo] = pathname.slice(1).split('/')
+  if (hostname !== 'github.com' || !owner || !repo) return undefined
+  return `${owner}/${repo.replace(/\.git$/, '')}`
 }
 
 export function requireGitHubSource(source: string): GitHubSource {

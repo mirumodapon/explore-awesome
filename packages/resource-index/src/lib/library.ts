@@ -1,9 +1,17 @@
 import { getCollection } from 'astro:content'
 import { backupDirectory, site } from 'virtual:resource-index'
 import type { ResourceData, UserData } from '../collections'
+import {
+  parseRepository,
+  repositoriesOf,
+  repositoryApiUrl,
+  repositoryHeaders,
+  summarizeRepository,
+  type Repository,
+} from './github-repository'
 import type { Locale } from './i18n'
 import { assertKnownResources, type Recommender } from './recommendations'
-import { loadRemoteMarkdown, type SourceSnapshot } from './remote-markdown'
+import { loadRemoteContent, type Snapshot } from './remote-content'
 import {
   byOrder,
   localizeResource,
@@ -55,16 +63,61 @@ export function groupByCatalog(resources: readonly Resource[], locale: Locale): 
     .filter((group) => group.resources.length > 0)
 }
 
-const snapshots = new Map<string, Promise<SourceSnapshot>>()
+const snapshots = new Map<string, Promise<Snapshot | undefined>>()
 
-export function getSnapshots({ id, sources }: Resource): Promise<SourceSnapshot[]> {
-  return Promise.all(sources.map((source) => getSnapshot(id, source)))
+export function getDocuments({ id, sources }: Resource): Promise<Snapshot[]> {
+  return Promise.all(
+    sources.map((source) =>
+      remember(id, source, () =>
+        loadRemoteContent({ id, source, siteUrl: site.url, backupDirectory }),
+      ),
+    ),
+  )
 }
 
-function getSnapshot(id: string, source: string): Promise<SourceSnapshot> {
+export async function getRepositories(resource: Resource): Promise<Repository[]> {
+  return (await getRepositorySnapshots(resource)).map(({ content }) => parseRepository(content))
+}
+
+export async function getAllSnapshots(resource: Resource): Promise<Snapshot[]> {
+  const [documents, repositories] = await Promise.all([
+    getDocuments(resource),
+    getRepositorySnapshots(resource),
+  ])
+  return [...documents, ...repositories]
+}
+
+async function getRepositorySnapshots(resource: Resource): Promise<Snapshot[]> {
+  const { id } = resource
+  const results = await Promise.all(
+    repositoriesOf(resource).map((repository) => {
+      const source = repositoryApiUrl(repository)
+      return remember(id, source, () =>
+        loadRemoteContent({
+          id,
+          source,
+          siteUrl: site.url,
+          backupDirectory,
+          headers: repositoryHeaders(process.env['GITHUB_TOKEN']),
+          transform: summarizeRepository,
+        }).catch((error: unknown) => {
+          const reason = error instanceof Error ? error.message : String(error)
+          console.warn(`[sources] ${id}: no card for ${repository} (${reason})`)
+          return undefined
+        }),
+      )
+    }),
+  )
+  return results.filter((snapshot) => snapshot !== undefined)
+}
+
+function remember<Result extends Snapshot | undefined>(
+  id: string,
+  source: string,
+  load: () => Promise<Result>,
+): Promise<Result> {
   const key = `${id} ${source}`
-  const pending =
-    snapshots.get(key) ?? loadRemoteMarkdown({ id, source, siteUrl: site.url, backupDirectory })
+  const pending = (snapshots.get(key) as Promise<Result> | undefined) ?? load()
   snapshots.set(key, pending)
   pending.catch(() => snapshots.delete(key))
   return pending

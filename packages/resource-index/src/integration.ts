@@ -4,7 +4,7 @@ import { cp } from 'node:fs/promises'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { SiteConfig } from './config'
-import { PUBLISHED_DIRECTORY } from './lib/remote-markdown'
+import { PUBLISHED_DIRECTORY } from './lib/remote-content'
 import { buildSearchIndex } from './lib/search-index'
 
 const VIRTUAL_MODULE = 'virtual:resource-index'

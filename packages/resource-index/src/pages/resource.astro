@@ -1,9 +1,10 @@
 ---
 import { IconExternalLink } from '@tabler/icons-react'
+import RepositoryCard from '../components/RepositoryCard.astro'
 import SiteLayout from '../layouts/SiteLayout.astro'
 import { requireGitHubSource } from '../lib/github-source'
 import { HTML_LANG, LOCALES, localeParam, localizedPath, messages } from '../lib/i18n'
-import { getRecommenders, getResources, getSnapshots } from '../lib/library'
+import { getDocuments, getRecommenders, getRepositories, getResources } from '../lib/library'
 import { renderMarkdown, renderRemoteMarkdown } from '../lib/markdown'
 import { recommendersOf } from '../lib/recommendations'
 import { localizeResource } from '../lib/resources'
@@ -28,8 +29,9 @@ const text = messages[locale]
 const day = date.toISOString().slice(0, 10)
 const contentLang = HTML_LANG[contentLocale]
 const notes = await renderMarkdown(resource.body)
+const repositories = await getRepositories(resource)
 const documents = await Promise.all(
-  (await getSnapshots(resource)).map(async ({ source, markdown }, index) => {
+  (await getDocuments(resource)).map(async ({ source, content: markdown }, index) => {
     const origin = requireGitHubSource(source)
     const idPrefix = index === 0 ? '' : `source-${index + 1}-`
     return { origin, html: await renderRemoteMarkdown(markdown, origin, idPrefix) }
@@ -89,6 +91,13 @@ const documents = await Promise.all(
         </p>
       )}
     </header>
+    {repositories.length > 0 && (
+      <div class="repository-cards" data-pagefind-ignore>
+        {repositories.map((repository) => (
+          <RepositoryCard locale={locale} repository={repository} />
+        ))}
+      </div>
+    )}
     {notes && (
       <div class="prose" lang={contentLang} data-pagefind-weight="4">
         <Fragment set:html={notes} />

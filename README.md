@@ -48,6 +48,8 @@ url: https://github.com/BurntSushi/ripgrep
 
 `catalog`、`date`、`order`、`tags`、`sources`、`url` 兩種語言共用，寫在其中一個檔案就好。
 
+`url` 或 `sources` 指向 GitHub repo 時，頁面上方會顯示小卡：星號數、授權、程式語言、最後更新與是否封存。資料在 build 時取得，GitHub 未登入每小時只允許 60 次請求，資源變多時請設定環境變數 `GITHUB_TOKEN`。
+
 ## 使用者推薦
 
 在 `apps/web/src/content/users/` 新增 `<username>.yaml`，內容會顯示在 `/users/<username>/`：

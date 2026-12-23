@@ -2,14 +2,14 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { loadRemoteMarkdown, type SourceSnapshot } from './remote-markdown'
+import { loadRemoteContent, type Snapshot } from './remote-content'
 
 const source = 'https://raw.githubusercontent.com/o/r/main/README.md'
 const siteUrl = 'https://site.example'
-const snapshot = (markdown: string, from = source): SourceSnapshot => ({
+const snapshot = (content: string, from = source): Snapshot => ({
   source: from,
   fetchedAt: '2026-12-01T00:00:00.000Z',
-  markdown,
+  content,
 })
 
 let backupDirectory: string
@@ -32,7 +32,7 @@ function stubFetch(responses: Record<string, () => Response>) {
 }
 
 const load = (url: string | undefined = undefined) =>
-  loadRemoteMarkdown({
+  loadRemoteContent({
     id: 'resource',
     source,
     siteUrl: url,
@@ -40,14 +40,14 @@ const load = (url: string | undefined = undefined) =>
     retryDelaysMs: [0, 0],
   })
 
-const saveBackup = (...value: SourceSnapshot[]) =>
+const saveBackup = (...value: Snapshot[]) =>
   writeFile(join(backupDirectory, 'resource.json'), JSON.stringify(value))
 
-describe('loadRemoteMarkdown', () => {
+describe('loadRemoteContent', () => {
   it('prefers GitHub over an earlier copy', async () => {
     await saveBackup(snapshot('old'))
     stubFetch({ [source]: () => new Response('new') })
-    expect((await load()).markdown).toBe('new')
+    expect((await load()).content).toBe('new')
   })
 
   it('retries server errors but not missing files', async () => {
@@ -63,7 +63,7 @@ describe('loadRemoteMarkdown', () => {
   it('falls back to the previous build and reports it', async () => {
     await saveBackup(snapshot('from dist'))
     stubFetch({})
-    expect((await load()).markdown).toBe('from dist')
+    expect((await load()).content).toBe('from dist')
     expect(console.warn).toHaveBeenCalledWith(expect.stringContaining('2026-12-01'))
   })
 
@@ -71,14 +71,14 @@ describe('loadRemoteMarkdown', () => {
     stubFetch({
       [`${siteUrl}/sources/resource.json`]: () => Response.json([snapshot('from site')]),
     })
-    expect((await load(siteUrl)).markdown).toBe('from site')
+    expect((await load(siteUrl)).content).toBe('from site')
   })
 
   it('picks the copy that belongs to the source', async () => {
     const other = 'https://raw.githubusercontent.com/o/r/main/GUIDE.md'
     await saveBackup(snapshot('guide', other), snapshot('readme'))
     stubFetch({})
-    expect((await load()).markdown).toBe('readme')
+    expect((await load()).content).toBe('readme')
   })
 
   it('ignores a copy of a different source', async () => {

@@ -1,8 +1,9 @@
 import { expect, it } from 'vitest'
-import { parseGitHubSource } from './github-source'
+import { parseGitHubSource, parseRepositoryUrl } from './github-source'
 
 it('derives raw and blob locations', () => {
   expect(parseGitHubSource('https://raw.githubusercontent.com/o/r/main/docs/a.md')).toEqual({
+    repository: 'o/r',
     label: 'o/r/docs/a.md',
     rawUrl: 'https://raw.githubusercontent.com/o/r/main/docs/a.md',
     rawRoot: 'https://raw.githubusercontent.com/o/r/main/',
@@ -23,4 +24,11 @@ it.each([
   'https://raw.githubusercontent.com/o/r/main',
 ])('rejects %s', (source) => {
   expect(parseGitHubSource(source)).toBeUndefined()
+})
+
+it('finds the repository behind a project url', () => {
+  expect(parseRepositoryUrl('https://github.com/o/r/tree/main')).toBe('o/r')
+  expect(parseRepositoryUrl('https://github.com/o/r.git')).toBe('o/r')
+  expect(parseRepositoryUrl('https://github.com/o')).toBeUndefined()
+  expect(parseRepositoryUrl('https://o.github.io/r')).toBeUndefined()
 })

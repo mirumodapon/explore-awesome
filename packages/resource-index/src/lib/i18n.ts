@@ -23,6 +23,13 @@ const en = {
   taggedWith: 'Tag: ',
   website: 'Website',
   contentFrom: 'From',
+  stars: 'Stars',
+  license: 'License',
+  noLicense: 'No license',
+  otherLicense: 'Other license',
+  language: 'Language',
+  lastPush: 'Last push',
+  archived: 'Archived',
 }
 
 export type Messages = typeof en
@@ -44,6 +51,13 @@ export const messages: Localized<Messages> = {
     taggedWith: '標籤：',
     website: '網站',
     contentFrom: '來源',
+    stars: '星號數',
+    license: '授權',
+    noLicense: '未標示授權',
+    otherLicense: '其他授權',
+    language: '程式語言',
+    lastPush: '最後更新',
+    archived: '已封存',
   },
 }
 

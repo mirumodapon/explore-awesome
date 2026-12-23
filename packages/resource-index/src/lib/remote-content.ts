@@ -7,17 +7,19 @@ const RETRY_DELAYS_MS = [500, 1_500]
 
 export const PUBLISHED_DIRECTORY = 'sources'
 
-export interface SourceSnapshot {
+export interface Snapshot {
   source: string
   fetchedAt: string
-  markdown: string
+  content: string
 }
 
-interface RemoteMarkdownOptions {
+interface RemoteContentOptions {
   id: string
   source: string
   siteUrl: string | undefined
   backupDirectory: string
+  headers?: Record<string, string>
+  transform?: (content: string) => string
   retryDelaysMs?: readonly number[]
 }
 
@@ -34,16 +36,18 @@ class HttpError extends Error {
   }
 }
 
-export async function loadRemoteMarkdown({
+export async function loadRemoteContent({
   id,
   source,
   siteUrl,
   backupDirectory,
+  headers = {},
+  transform = (content) => content,
   retryDelaysMs = RETRY_DELAYS_MS,
-}: RemoteMarkdownOptions): Promise<SourceSnapshot> {
+}: RemoteContentOptions): Promise<Snapshot> {
   try {
-    const markdown = await fetchWithRetry(source, retryDelaysMs)
-    return { source, fetchedAt: new Date().toISOString(), markdown }
+    const content = transform(await fetchWithRetry(source, headers, retryDelaysMs))
+    return { source, fetchedAt: new Date().toISOString(), content }
   } catch (error) {
     const backup =
       (await readLocalBackup(id, source, backupDirectory)) ??
@@ -60,20 +64,24 @@ export async function loadRemoteMarkdown({
   }
 }
 
-async function fetchWithRetry(url: string, delaysMs: readonly number[]): Promise<string> {
+async function fetchWithRetry(
+  url: string,
+  headers: Record<string, string>,
+  delaysMs: readonly number[],
+): Promise<string> {
   for (const delayMs of delaysMs) {
     try {
-      return await fetchText(url)
+      return await fetchText(url, headers)
     } catch (error) {
       if (error instanceof HttpError && !error.isRetryable) throw error
       await sleep(delayMs)
     }
   }
-  return fetchText(url)
+  return fetchText(url, headers)
 }
 
-async function fetchText(url: string): Promise<string> {
-  const response = await fetch(url, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) })
+async function fetchText(url: string, headers: Record<string, string> = {}): Promise<string> {
+  const response = await fetch(url, { headers, signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) })
   if (!response.ok) throw new HttpError(url, response.status)
   return response.text()
 }
@@ -96,16 +104,16 @@ async function fetchPublishedBackup(id: string, source: string, siteUrl: string 
   }
 }
 
-function findSnapshot(json: string, source: string): SourceSnapshot | undefined {
+function findSnapshot(json: string, source: string): Snapshot | undefined {
   const snapshots: unknown = JSON.parse(json)
   if (!Array.isArray(snapshots)) return undefined
   return snapshots.filter(isSnapshot).find((snapshot) => snapshot.source === source)
 }
 
-function isSnapshot(value: unknown): value is SourceSnapshot {
+function isSnapshot(value: unknown): value is Snapshot {
   if (typeof value !== 'object' || value === null) return false
-  const { source, fetchedAt, markdown } = value as Partial<Record<keyof SourceSnapshot, unknown>>
-  return [source, fetchedAt, markdown].every((field) => typeof field === 'string')
+  const { source, fetchedAt, content } = value as Partial<Record<keyof Snapshot, unknown>>
+  return [source, fetchedAt, content].every((field) => typeof field === 'string')
 }
 
 function describe(error: unknown): string {
