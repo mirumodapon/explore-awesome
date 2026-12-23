@@ -1,0 +1,89 @@
+import { useEffect, useRef, useState } from 'react'
+import { HTML_LANG, LOCALE_NAMES, localizedPath, messages, type Locale } from '../lib/i18n'
+import { Search } from './Search'
+
+export interface SidebarLink {
+  title: string
+  path: string
+}
+
+export interface SidebarSection {
+  label: string
+  links: SidebarLink[]
+}
+
+interface SidebarProps {
+  siteName: string
+  locale: Locale
+  sections: SidebarSection[]
+  currentPath: string
+}
+
+export function Sidebar({ siteName, locale, sections, currentPath }: SidebarProps) {
+  const [isOpen, setIsOpen] = useState(false)
+  const nav = useRef<HTMLElement>(null)
+  const text = messages[locale]
+  const otherLocale: Locale = locale === 'en' ? 'zh-hant' : 'en'
+
+  useEffect(() => {
+    nav.current?.querySelector('[aria-current="page"]')?.scrollIntoView({ block: 'nearest' })
+  }, [])
+
+  useEffect(() => {
+    if (!isOpen) return
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setIsOpen(false)
+    }
+    document.addEventListener('keydown', closeOnEscape)
+    return () => document.removeEventListener('keydown', closeOnEscape)
+  }, [isOpen])
+
+  const link = ({ title, path }: SidebarLink) => (
+    <a href={localizedPath(locale, path)} aria-current={path === currentPath ? 'page' : undefined}>
+      {title}
+    </a>
+  )
+
+  return (
+    <>
+      <button
+        type="button"
+        className="menu-button"
+        aria-expanded={isOpen}
+        aria-controls="site-sidebar"
+        onClick={() => setIsOpen(!isOpen)}
+      >
+        {isOpen ? text.close : text.menu}
+      </button>
+      {isOpen && <div className="menu-backdrop" onClick={() => setIsOpen(false)} />}
+      <aside id="site-sidebar" className={isOpen ? 'sidebar is-open' : 'sidebar'}>
+        <a className="sidebar-brand" href={localizedPath(locale)}>
+          {siteName}
+        </a>
+        <Search locale={locale} />
+        <nav ref={nav} aria-label={text.resources}>
+          {sections.map(({ label, links }) => (
+            <section key={label}>
+              <h2>{label}</h2>
+              <ul>
+                {links.map((item) => (
+                  <li key={item.path}>{link(item)}</li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </nav>
+        <div className="sidebar-footer">
+          {link({ title: text.recommendations, path: '/users/' })}
+          <a
+            href={localizedPath(otherLocale, currentPath)}
+            hrefLang={HTML_LANG[otherLocale]}
+            lang={HTML_LANG[otherLocale]}
+          >
+            {LOCALE_NAMES[otherLocale]}
+          </a>
+        </div>
+      </aside>
+    </>
+  )
+}

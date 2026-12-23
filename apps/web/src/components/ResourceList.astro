@@ -1,0 +1,27 @@
+---
+import { HTML_LANG, localizedPath, type Locale } from '../lib/i18n'
+import type { LocalizedLibraryResource } from '../lib/library'
+
+interface Props {
+  locale: Locale
+  items: { resource: LocalizedLibraryResource; note?: string | undefined }[]
+}
+
+const { locale, items } = Astro.props
+---
+
+<ul class="resource-list">
+  {items.map(({ resource, note }) => {
+    const date = resource.date.toISOString().slice(0, 10)
+    return (
+      <li>
+        <a href={localizedPath(locale, `/${resource.id}/`)}>{resource.title}</a>
+        <div>
+          {resource.subtitle && <p lang={HTML_LANG[resource.contentLocale]}>{resource.subtitle}</p>}
+          {note && <p class="resource-note">{note}</p>}
+        </div>
+        <time datetime={date}>{date}</time>
+      </li>
+    )
+  })}
+</ul>
