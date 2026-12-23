@@ -1,4 +1,12 @@
-import { IconChevronRight, IconLanguage, IconMenu2, IconSearch, IconX } from '@tabler/icons-react'
+import {
+  IconChevronRight,
+  IconChevronsDown,
+  IconChevronsUp,
+  IconLanguage,
+  IconMenu2,
+  IconSearch,
+  IconX,
+} from '@tabler/icons-react'
 import { useEffect, useRef, useState } from 'react'
 import { saveCollapsed } from '../lib/collapsed-catalogs'
 import { HTML_LANG, LOCALE_NAMES, localizedPath, messages, type Locale } from '../lib/i18n'
@@ -53,6 +61,14 @@ export function Sidebar({ siteName, locale, sections, currentPath }: SidebarProp
     }
   }, [isOpen])
 
+  const toggleAll = (isOpen: boolean) => {
+    for (const catalog of nav.current?.querySelectorAll('details') ?? []) catalog.open = isOpen
+    saveCollapsed(
+      sections.map(({ id }) => id),
+      !isOpen,
+    )
+  }
+
   const link = ({ title, path }: SidebarLink) => (
     <a href={localizedPath(locale, path)} aria-current={path === currentPath ? 'page' : undefined}>
       {title}
@@ -71,12 +87,33 @@ export function Sidebar({ siteName, locale, sections, currentPath }: SidebarProp
           <span>{text.search}</span>
           <kbd>Ctrl K</kbd>
         </button>
+        {sections.length > 1 && (
+          <div className="catalog-actions">
+            <span>{text.resources}</span>
+            <button
+              type="button"
+              aria-label={text.expandAll}
+              title={text.expandAll}
+              onClick={() => toggleAll(true)}
+            >
+              <IconChevronsDown size={16} aria-hidden />
+            </button>
+            <button
+              type="button"
+              aria-label={text.collapseAll}
+              title={text.collapseAll}
+              onClick={() => toggleAll(false)}
+            >
+              <IconChevronsUp size={16} aria-hidden />
+            </button>
+          </div>
+        )}
         <nav ref={nav} aria-label={text.resources}>
           {sections.map(({ id, label, links }) => (
             <details key={id} data-catalog={id} open suppressHydrationWarning>
               <summary
                 onClick={({ currentTarget }) =>
-                  saveCollapsed(id, currentTarget.closest('details')?.open ?? false)
+                  saveCollapsed([id], currentTarget.closest('details')?.open ?? false)
                 }
               >
                 <h2>{label}</h2>
