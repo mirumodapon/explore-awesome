@@ -1,9 +1,7 @@
-import react from '@astrojs/react'
+import { resourceIndex } from '@repo/resource-index'
 import { defineConfig } from 'astro/config'
-import { preserveSourceBackups } from './src/lib/backup-integration'
-import { site } from './src/site'
+import { site } from './site.config'
 
 export default defineConfig({
-  ...(site.url === undefined ? {} : { site: site.url }),
-  integrations: [react(), preserveSourceBackups()],
+  integrations: [resourceIndex(site)],
 })

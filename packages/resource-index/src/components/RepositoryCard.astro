@@ -1,0 +1,61 @@
+---
+import {
+  IconArchive,
+  IconBrandGithub,
+  IconCode,
+  IconHistory,
+  IconScale,
+  IconStar,
+} from '@tabler/icons-react'
+import type { LicenseInfo, Repository } from '../lib/github-repository'
+import { messages, type Locale } from '../lib/i18n'
+
+interface Props {
+  locale: Locale
+  repository: Repository
+}
+
+const { locale, repository } = Astro.props
+const { name, url, stars, language, license, pushedAt, isArchived } = repository
+const text = messages[locale]
+const compactStars = new Intl.NumberFormat('en', {
+  notation: 'compact',
+  maximumFractionDigits: 1,
+}).format(stars)
+
+function licenseLabel(info: LicenseInfo): string {
+  if (info.kind === 'known') return info.id
+  return info.kind === 'other' ? text.otherLicense : text.noLicense
+}
+
+const facts = [
+  { icon: IconStar, label: text.stars, value: compactStars },
+  { icon: IconScale, label: text.license, value: licenseLabel(license) },
+  ...(language ? [{ icon: IconCode, label: text.language, value: language }] : []),
+  { icon: IconHistory, label: text.lastPush, value: pushedAt.slice(0, 10) },
+]
+---
+
+<section class="repository-card" aria-label={name}>
+  <p class="repository-name">
+    <IconBrandGithub size={18} aria-hidden />
+    <a href={url}>{name}</a>
+    {isArchived && (
+      <span class="repository-archived">
+        <IconArchive size={16} aria-hidden />
+        {text.archived}
+      </span>
+    )}
+  </p>
+  <dl>
+    {facts.map(({ icon: Icon, label, value }) => (
+      <div title={label}>
+        <dt>
+          <Icon size={16} aria-hidden />
+          <span class="sr-only">{label}</span>
+        </dt>
+        <dd>{value}</dd>
+      </div>
+    ))}
+  </dl>
+</section>

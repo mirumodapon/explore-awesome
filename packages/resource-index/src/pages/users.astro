@@ -1,0 +1,37 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro'
+import { LOCALES, localeParam, localizedPath, messages } from '../lib/i18n'
+import { getRecommenders, getResources } from '../lib/library'
+import { localizeResource } from '../lib/resources'
+
+export function getStaticPaths() {
+  return LOCALES.map((locale) => ({ params: { locale: localeParam(locale) }, props: { locale } }))
+}
+
+const { locale } = Astro.props
+const text = messages[locale]
+const recommenders = await getRecommenders()
+const titles = new Map(
+  (await getResources()).map((resource) => [resource.id, localizeResource(resource, locale).title]),
+)
+---
+
+<SiteLayout
+  locale={locale}
+  path="/users/"
+  title={text.recommendations}
+  description={text.recommendationsSubtitle}
+>
+  <header class="page-header">
+    <h1>{text.recommendations}</h1>
+    <p>{text.recommendationsSubtitle}</p>
+  </header>
+  <ul class="resource-list">
+    {recommenders.map(({ username, name, recommendations }) => (
+      <li>
+        <a href={localizedPath(locale, `/users/${username}/`)}>{name}</a>
+        <p>{recommendations.map(({ resource }) => titles.get(resource)).join(', ')}</p>
+      </li>
+    ))}
+  </ul>
+</SiteLayout>

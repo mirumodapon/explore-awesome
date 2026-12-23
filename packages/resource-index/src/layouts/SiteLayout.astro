@@ -1,0 +1,77 @@
+---
+import { Sidebar } from '../components/Sidebar'
+import { COLLAPSED_CATALOGS_KEY } from '../lib/collapsed-catalogs'
+import { HTML_LANG, LOCALES, localizedPath, messages, type Locale } from '../lib/i18n'
+import { getResources, groupByCatalog } from '../lib/library'
+import { site } from 'virtual:resource-index'
+import '../styles/global.css'
+
+interface Props {
+  locale: Locale
+  path: string
+  title?: string
+  description?: string | undefined
+  canonicalLocale?: Locale
+  translations?: readonly Locale[]
+}
+
+const {
+  locale,
+  path,
+  title,
+  description,
+  canonicalLocale = locale,
+  translations = LOCALES,
+} = Astro.props
+
+const sections = groupByCatalog(await getResources(), locale).map(({ id, label, resources }) => ({
+  id,
+  label,
+  links: resources.map(({ id, title }) => ({ title, path: `/${id}/` })),
+}))
+const absolute = (target: Locale) => new URL(localizedPath(target, path), site.url).href
+---
+
+<!doctype html>
+<html lang={HTML_LANG[locale]}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{title ? `${title} - ${site.name}` : site.name}</title>
+    {description && <meta name="description" content={description} />}
+    {site.url && <link rel="canonical" href={absolute(canonicalLocale)} />}
+    {site.url &&
+      translations.length > 1 &&
+      translations.map((target) => (
+        <link rel="alternate" hreflang={HTML_LANG[target]} href={absolute(target)} />
+      ))}
+  </head>
+  <body>
+    <a class="skip-link" href="#page-main">
+      {messages[locale].skipToContent}
+    </a>
+    <Sidebar
+      client:load
+      siteName={site.name}
+      locale={locale}
+      sections={sections}
+      currentPath={path}
+    />
+    <script is:inline define:vars={{ storageKey: COLLAPSED_CATALOGS_KEY }}>
+      // Runs before first paint; waiting for hydration would flash every catalog open.
+      try {
+        for (const id of JSON.parse(localStorage.getItem(storageKey) ?? '[]')) {
+          const catalog = document.querySelector(`details[data-catalog="${CSS.escape(id)}"]`)
+          if (!catalog?.querySelector('[aria-current]')) catalog?.removeAttribute('open')
+        }
+      } catch {
+        localStorage.removeItem(storageKey)
+      }
+    </script>
+    <main id="page-main">
+      <slot />
+    </main>
+  </body>
+</html>

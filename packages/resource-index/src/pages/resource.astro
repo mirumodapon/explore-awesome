@@ -1,0 +1,121 @@
+---
+import { IconExternalLink } from '@tabler/icons-react'
+import RepositoryCard from '../components/RepositoryCard.astro'
+import SiteLayout from '../layouts/SiteLayout.astro'
+import { requireGitHubSource } from '../lib/github-source'
+import { HTML_LANG, LOCALES, localeParam, localizedPath, messages } from '../lib/i18n'
+import { getDocuments, getRecommenders, getRepositories, getResources } from '../lib/library'
+import { renderMarkdown, renderRemoteMarkdown } from '../lib/markdown'
+import { recommendersOf } from '../lib/recommendations'
+import { localizeResource } from '../lib/resources'
+
+export async function getStaticPaths() {
+  const [resources, recommenders] = await Promise.all([getResources(), getRecommenders()])
+  return LOCALES.flatMap((locale) =>
+    resources.map((resource) => ({
+      params: { locale: localeParam(locale), resource: resource.id },
+      props: {
+        locale,
+        resource: localizeResource(resource, locale),
+        recommenders: recommendersOf(resource.id, recommenders),
+      },
+    })),
+  )
+}
+
+const { locale, resource, recommenders } = Astro.props
+const { id, title, subtitle, contentLocale, content, date, tags, url } = resource
+const text = messages[locale]
+const day = date.toISOString().slice(0, 10)
+const contentLang = HTML_LANG[contentLocale]
+const notes = await renderMarkdown(resource.body)
+const repositories = await getRepositories(resource)
+const documents = await Promise.all(
+  (await getDocuments(resource)).map(async ({ source, content: markdown }, index) => {
+    const origin = requireGitHubSource(source)
+    const idPrefix = index === 0 ? '' : `source-${index + 1}-`
+    return { origin, html: await renderRemoteMarkdown(markdown, origin, idPrefix) }
+  }),
+)
+---
+
+<SiteLayout
+  locale={locale}
+  path={`/${id}/`}
+  title={title}
+  description={subtitle}
+  canonicalLocale={contentLocale}
+  translations={LOCALES.filter((target) => content[target])}
+>
+  <article data-pagefind-body>
+    <header class="page-header">
+      <h1 data-pagefind-meta="title" data-pagefind-weight="10" lang={contentLang}>
+        {title}
+      </h1>
+      {subtitle && (
+        <p data-pagefind-meta="subtitle" data-pagefind-weight="8" lang={contentLang}>
+          {subtitle}
+        </p>
+      )}
+      <ul class="page-meta">
+        <li data-pagefind-ignore>
+          <time datetime={day}>{day}</time>
+        </li>
+        {url && (
+          <li data-pagefind-ignore>
+            <a href={url}>
+              {text.website}
+              <IconExternalLink size={14} aria-hidden />
+            </a>
+          </li>
+        )}
+        {tags.map((tag) => (
+          <li data-pagefind-weight="6">
+            <a href={localizedPath(locale, `/tags/${tag}/`)}>{tag}</a>
+          </li>
+        ))}
+      </ul>
+      {recommenders.length > 0 && (
+        <ul class="page-meta" data-pagefind-ignore>
+          <li>{text.recommendedBy}</li>
+          {recommenders.map(({ username, name }) => (
+            <li>
+              <a href={localizedPath(locale, `/users/${username}/`)}>{name}</a>
+            </li>
+          ))}
+        </ul>
+      )}
+      {contentLocale !== locale && (
+        <p class="fallback-note" data-pagefind-ignore>
+          {text.onlyAvailableIn}
+        </p>
+      )}
+    </header>
+    {repositories.length > 0 && (
+      <div class="repository-cards" data-pagefind-ignore>
+        {repositories.map((repository) => (
+          <RepositoryCard locale={locale} repository={repository} />
+        ))}
+      </div>
+    )}
+    {notes && (
+      <div class="prose" lang={contentLang} data-pagefind-weight="4">
+        <Fragment set:html={notes} />
+      </div>
+    )}
+    {documents.map(({ origin, html }) => (
+      <section class="source">
+        <p class="source-origin" data-pagefind-ignore>
+          {text.contentFrom}{' '}
+          <a href={origin.blobUrl}>
+            {origin.label}
+            <IconExternalLink size={14} aria-hidden />
+          </a>
+        </p>
+        <div class="prose" data-pagefind-weight="0.5">
+          <Fragment set:html={html} />
+        </div>
+      </section>
+    ))}
+  </article>
+</SiteLayout>
