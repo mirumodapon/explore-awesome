@@ -1,5 +1,0 @@
-name: Example user
-recommends:
-  - resource: ripgrep
-    note: This is an example. Replace it with a real recommendation.
-  - fzf
