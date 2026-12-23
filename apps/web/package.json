@@ -14,6 +14,7 @@
     "@astrojs/react": "catalog:",
     "@fontsource-variable/jetbrains-mono": "catalog:",
     "@shikijs/rehype": "catalog:",
+    "@tabler/icons-react": "catalog:",
     "astro": "catalog:",
     "hast-util-to-string": "catalog:",
     "react": "catalog:",
